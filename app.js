@@ -1028,6 +1028,7 @@ function demarrer() {
   sub(d.collection('mouvements').orderBy('date', 'desc').limit(100), 'mouvements');
   sub(d.doc('config/general'), 'config', false);
 }
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {scope: './'}).catch(() => {});
 (async () => {
   S.dl = true; S.mcp = null;
   const s0 = await NStore.auth.session().catch(() => null);
