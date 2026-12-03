@@ -3,6 +3,6 @@
 // La clé « anon / publishable » est faite pour être publique : les données restent protégées
 // par la connexion des producteurs (voir supabase.sql).
 window.NTCHAN_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://jejgqzpzmmpzzsqcyenb.supabase.co',
+  supabaseKey: 'sb_publishable_oJzeHZZ_Z5d5UkQZCMDXWA_FkBVIJqS',
 };

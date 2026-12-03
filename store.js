@@ -92,6 +92,7 @@ window.NStore = (() => {
   const auth = {
     async session() { if (!sb) return null; const {data} = await sb.auth.getSession(); return data.session; },
     async signIn(email, password) { const {data, error} = await sb.auth.signInWithPassword({email, password}); if (error) throw fail(error); return data.session; },
+    async signUp(email, password) { const {data, error} = await sb.auth.signUp({email, password}); if (error) throw fail(error); return data.session; },
     async signOut() { await sb.auth.signOut(); },
     onChange(cb) { if (sb) sb.auth.onAuthStateChange((ev, s) => cb(ev, s)); },
   };

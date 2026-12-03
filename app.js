@@ -196,7 +196,7 @@ async function partager() {
     <div class="lien" id="lien-appli">${esc(LIEN_APPLI)}</div>
     <div class="shbtns"><button type="button" class="btn gold" id="copier-lien">📋 Copier le lien</button>
     <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a></div>
-    <p class="small muted" style="margin:0">🔒 Pour entrer, chaque producteur se connecte avec l’e-mail et le mot de passe créés pour lui dans Supabase.</p>`, {noFocus: true});
+    <p class="small muted" style="margin:0">🔒 Pour entrer, chaque producteur crée son compte dans l’appli (deux comptes maximum), puis se connecte avec son e-mail et son mot de passe.</p>`, {noFocus: true});
   $('#copier-lien', f).addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     try { await navigator.clipboard.writeText(LIEN_APPLI); b.textContent = '✅ Lien copié'; toast('📋 Lien copié : colle-le dans WhatsApp, SMS ou e-mail.'); }
@@ -987,26 +987,51 @@ setInterval(() => { if (S.view === 'accueil' && $('#modal').hidden) render(); },
 
 // ================= Démarrage =================
 route();
-function ecranConnexion(msg) {
+function ecranConnexion(msg, mode = 'login', email = '') {
   const m = $('#main');
   if (!NStore.ok) {
     m.innerHTML = `<section class="card login"><h2>⚙️ Configuration à terminer</h2><p>L’application n’est pas encore reliée à sa base de données. Renseigne l’adresse et la clé du projet Supabase dans le fichier <b>config.js</b> du dépôt GitHub (voir le guide README).</p></section>`;
     return;
   }
+  const inscr = mode === 'signup';
   m.innerHTML = `<form class="card login" id="login" novalidate>
     <img src="logo-blanc.jpg" alt="Logo N'TCHAN">
-    <h2>🔐 Connexion producteurs</h2>
-    <p class="muted" style="margin:0">Accès réservé à l’équipe N’TCHAN.</p>
+    <h2>${inscr ? '✍️ Créer mon compte' : '🔐 Connexion producteurs'}</h2>
+    <p class="muted" style="margin:0">${inscr ? 'Deux comptes producteurs maximum. Choisis ton mot de passe (8 caractères minimum).' : 'Accès réservé à l’équipe N’TCHAN.'}</p>
     ${msg ? `<div class="errmsg">${esc(msg)}</div>` : ''}
-    <label>E-mail<input type="email" name="email" autocomplete="username" required inputmode="email"></label>
-    <label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label>
-    <button class="btn gold" type="submit">Se connecter</button>
+    <label>E-mail<input type="email" name="email" autocomplete="username" required inputmode="email" value="${esc(email)}"></label>
+    <label>Mot de passe<input type="password" name="pw" autocomplete="${inscr ? 'new-password' : 'current-password'}" required minlength="${inscr ? 8 : 1}"></label>
+    ${inscr ? '<label>Confirme le mot de passe<input type="password" name="pw2" autocomplete="new-password" required></label>' : ''}
+    <button class="btn gold" type="submit">${inscr ? 'Créer mon compte' : 'Se connecter'}</button>
+    <button class="btn" type="button" id="login-mode">${inscr ? 'J’ai déjà un compte : me connecter' : 'Pas encore de compte ? Créer mon compte'}</button>
   </form>`;
   const f = $('#login');
+  $('#login-mode').addEventListener('click', () => ecranConnexion('', inscr ? 'login' : 'signup', String(f.email.value).trim()));
   f.addEventListener('submit', async (e) => {
-    e.preventDefault(); const b = $('[type=submit]', f); b.disabled = true; b.textContent = 'Connexion…';
-    try { await NStore.auth.signIn(String(f.email.value).trim(), f.pw.value); demarrer(); }
-    catch (err) { ecranConnexion(/invalid/i.test(err.message) ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible : ' + err.message); }
+    e.preventDefault();
+    const mail = String(f.email.value).trim(), pw = f.pw.value;
+    if (!mail || !pw) return ecranConnexion('Renseigne l’e-mail et le mot de passe.', mode, mail);
+    if (inscr) {
+      if (pw.length < 8) return ecranConnexion('Le mot de passe doit faire au moins 8 caractères.', mode, mail);
+      if (pw !== f.pw2.value) return ecranConnexion('Les deux mots de passe ne sont pas identiques.', mode, mail);
+    }
+    const b = $('[type=submit]', f); b.disabled = true; b.textContent = inscr ? 'Création…' : 'Connexion…';
+    try {
+      if (inscr) {
+        const s = await NStore.auth.signUp(mail, pw);
+        if (!s) return ecranConnexion('Compte créé. Confirme ton e-mail puis connecte-toi.', 'login', mail);
+      } else await NStore.auth.signIn(mail, pw);
+      S.email = mail; demarrer();
+    } catch (err) {
+      const t = String(err.message || '');
+      let txt;
+      if (inscr && /database error|NTCHAN_COMPLET/i.test(t)) txt = 'Inscriptions fermées : les deux comptes producteurs existent déjà.';
+      else if (/already registered|already exists/i.test(t)) txt = 'Cet e-mail a déjà un compte : connecte-toi.';
+      else if (/signups? not allowed|disabled/i.test(t)) txt = 'Les inscriptions sont fermées.';
+      else if (/invalid/i.test(t)) txt = inscr ? 'E-mail ou mot de passe non valide.' : 'E-mail ou mot de passe incorrect.';
+      else txt = (inscr ? 'Création impossible : ' : 'Connexion impossible : ') + t;
+      ecranConnexion(txt, /already/i.test(t) ? 'login' : mode, mail);
+    }
   });
   $('input', f).focus();
 }
