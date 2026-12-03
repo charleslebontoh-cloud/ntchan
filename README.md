@@ -12,7 +12,7 @@ Application des producteurs N'TCHAN : commandes reçues sur les réseaux, stock,
 1. Crée un compte gratuit sur [supabase.com](https://supabase.com), puis **New project** (nom : `ntchan`, région : la plus proche, par exemple *West EU*).
 2. Ouvre **SQL Editor → New query**, colle tout le contenu de [`supabase.sql`](supabase.sql), puis **Run**.
 3. Ouvre **Authentication → Sign In / Providers** : laisse **« Allow new users to sign up »** activé et désactive **« Confirm email »**.
-4. Chaque producteur crée lui-même son compte dans l'appli (**Créer mon compte**). La base accepte **deux comptes au maximum** : ensuite, toute nouvelle inscription est refusée.
+4. Chaque producteur crée lui-même son compte dans l'appli (**Créer mon compte**). La base accepte **trois comptes au maximum** : ensuite, toute nouvelle inscription est refusée.
 
 ### 2. Relier l'application à la base
 Dans **Project Settings → API** (ou *Data API*), copie :

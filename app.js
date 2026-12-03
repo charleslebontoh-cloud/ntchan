@@ -196,7 +196,7 @@ async function partager() {
     <div class="lien" id="lien-appli">${esc(LIEN_APPLI)}</div>
     <div class="shbtns"><button type="button" class="btn gold" id="copier-lien">📋 Copier le lien</button>
     <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a></div>
-    <p class="small muted" style="margin:0">🔒 Pour entrer, chaque producteur crée son compte dans l’appli (deux comptes maximum), puis se connecte avec son e-mail et son mot de passe.</p>`, {noFocus: true});
+    <p class="small muted" style="margin:0">🔒 Pour entrer, chaque producteur crée son compte dans l’appli (trois comptes maximum), puis se connecte avec son e-mail et son mot de passe.</p>`, {noFocus: true});
   $('#copier-lien', f).addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     try { await navigator.clipboard.writeText(LIEN_APPLI); b.textContent = '✅ Lien copié'; toast('📋 Lien copié : colle-le dans WhatsApp, SMS ou e-mail.'); }
@@ -997,7 +997,7 @@ function ecranConnexion(msg, mode = 'login', email = '') {
   m.innerHTML = `<form class="card login" id="login" novalidate>
     <img src="logo-blanc.jpg" alt="Logo N'TCHAN">
     <h2>${inscr ? '✍️ Créer mon compte' : '🔐 Connexion producteurs'}</h2>
-    <p class="muted" style="margin:0">${inscr ? 'Deux comptes producteurs maximum. Choisis ton mot de passe (8 caractères minimum).' : 'Accès réservé à l’équipe N’TCHAN.'}</p>
+    <p class="muted" style="margin:0">${inscr ? 'Trois comptes producteurs maximum. Choisis ton mot de passe (8 caractères minimum).' : 'Accès réservé à l’équipe N’TCHAN.'}</p>
     ${msg ? `<div class="errmsg">${esc(msg)}</div>` : ''}
     <label>E-mail<input type="email" name="email" autocomplete="username" required inputmode="email" value="${esc(email)}"></label>
     <label>Mot de passe<input type="password" name="pw" autocomplete="${inscr ? 'new-password' : 'current-password'}" required minlength="${inscr ? 8 : 1}"></label>
@@ -1025,7 +1025,7 @@ function ecranConnexion(msg, mode = 'login', email = '') {
     } catch (err) {
       const t = String(err.message || '');
       let txt;
-      if (inscr && /database error|NTCHAN_COMPLET/i.test(t)) txt = 'Inscriptions fermées : les deux comptes producteurs existent déjà.';
+      if (inscr && /database error|NTCHAN_COMPLET/i.test(t)) txt = 'Inscriptions fermées : les trois comptes producteurs existent déjà.';
       else if (/already registered|already exists/i.test(t)) txt = 'Cet e-mail a déjà un compte : connecte-toi.';
       else if (/signups? not allowed|disabled/i.test(t)) txt = 'Les inscriptions sont fermées.';
       else if (/invalid/i.test(t)) txt = inscr ? 'E-mail ou mot de passe non valide.' : 'E-mail ou mot de passe incorrect.';

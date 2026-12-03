@@ -31,21 +31,23 @@ grant execute on function public.doc_patch(text, text, jsonb) to authenticated;
 -- Droits sur la table pour les producteurs connectés (la RLS ci-dessus filtre toujours l'accès)
 grant select, insert, update, delete on public.docs to authenticated;
 
--- Deux comptes maximum : les producteurs s'inscrivent eux-mêmes dans l'appli,
+-- Trois comptes maximum : les producteurs s'inscrivent eux-mêmes dans l'appli,
 -- puis toute nouvelle inscription est refusée par la base.
-create or replace function public.limite_deux_comptes()
+drop trigger if exists limite_deux_comptes on auth.users;
+drop function if exists public.limite_deux_comptes();
+create or replace function public.limite_comptes()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   perform pg_advisory_xact_lock(4242);
-  if (select count(*) from auth.users) >= 2 then
-    raise exception 'NTCHAN_COMPLET: deux comptes maximum';
+  if (select count(*) from auth.users) >= 3 then
+    raise exception 'NTCHAN_COMPLET: trois comptes maximum';
   end if;
   return new;
 end $$;
-revoke execute on function public.limite_deux_comptes() from public, anon, authenticated;
-drop trigger if exists limite_deux_comptes on auth.users;
-create trigger limite_deux_comptes before insert on auth.users
-  for each row execute function public.limite_deux_comptes();
+revoke execute on function public.limite_comptes() from public, anon, authenticated;
+drop trigger if exists limite_comptes on auth.users;
+create trigger limite_comptes before insert on auth.users
+  for each row execute function public.limite_comptes();
 
 -- Synchronisation en temps réel entre les téléphones
 alter table public.docs replica identity full;
